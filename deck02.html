@@ -1311,15 +1311,6 @@ Josh Lukemire
 </table>
 <p>For Table 1, start with smoking history as the grouping variable. We’ll summarize the other variables within each group.</p>
 </section>
-<section id="read-one-participant-record" class="slide level2" data-section-label="Evans County cohort">
-<h2>Read one participant record</h2>
-<p><strong>Question</strong> · A participant has <code>AGE = 56</code>, <code>SMK = 1</code>, <code>SBP = 164</code>, and <code>CDH = 1</code>. Describe this record in a single sentence, including the units for SBP.</p>
-<div class="fragment">
-<div class="answer">
-<p><strong>Answer</strong> · The participant was 56 years old, had ever smoked, had a systolic blood pressure of 164 mmHg, and had recorded coronary heart disease.</p>
-</div>
-</div>
-</section>
 <section id="four-additional-fields" class="slide level2" data-section-label="Evans County cohort">
 <h2>Four additional fields</h2>
 <table class="caption-top">
@@ -1388,7 +1379,7 @@ Josh Lukemire
 4   1   1  54</code></pre>
 </div>
 <div class="sourceCode cell-code" id="cb6"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href></a>evans <span class="sc">%&gt;%</span></span>
-<span id="cb6-2"><a href></a>  <span class="fu">summarise</span>(<span class="fu">across</span>(<span class="fu">c</span>(AGE, SBP, CHL), <span class="sc">~</span> <span class="fu">sum</span>(<span class="fu">is.na</span>(.x))))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb6-2"><a href></a>  <span class="fu">summarize</span>(<span class="fu">across</span>(<span class="fu">c</span>(AGE, SBP, CHL), <span class="sc">~</span> <span class="fu">sum</span>(<span class="fu">is.na</span>(.x))))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>  AGE SBP CHL
 1   0   0   0</code></pre>
@@ -1518,7 +1509,7 @@ Josh Lukemire
 <div class="cell" data-layout-align="center">
 <div class="sourceCode cell-code" id="cb14"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href></a>group_counts <span class="ot">&lt;-</span> evans <span class="sc">%&gt;%</span></span>
 <span id="cb14-2"><a href></a>  <span class="fu">group_by</span>(smoking) <span class="sc">%&gt;%</span></span>
-<span id="cb14-3"><a href></a>  <span class="fu">summarise</span>(</span>
+<span id="cb14-3"><a href></a>  <span class="fu">summarize</span>(</span>
 <span id="cb14-4"><a href></a>    <span class="at">n_total =</span> <span class="fu">n</span>(),</span>
 <span id="cb14-5"><a href></a>    <span class="at">n_known =</span> <span class="fu">sum</span>(<span class="sc">!</span><span class="fu">is.na</span>(CDH)),</span>
 <span id="cb14-6"><a href></a>    <span class="at">n_chd =</span> <span class="fu">sum</span>(CDH <span class="sc">==</span> <span class="dv">1</span>, <span class="at">na.rm =</span> <span class="cn">TRUE</span>)</span>
@@ -1533,23 +1524,6 @@ Josh Lukemire
 </div>
 </div>
 <p>Here, everyone has a known CHD outcome. In another dataset, check <code>n_known</code> separately for each variable you summarize.</p>
-</section>
-<section id="handle-a-missing-outcome" class="slide level2" data-section-label="Descriptive statistics and Table 1">
-<h2>Handle a missing outcome</h2>
-<p><strong>Question</strong> · Suppose a group includes 100 participants, 10 have CHD, and 5 have missing CHD status. What are the valid denominator and percentage with CHD?</p>
-<div class="fragment">
-<div class="answer">
-<p><strong>Answer</strong> · The valid denominator is 95. The observed proportion with CHD among known outcomes is 10 ÷ 95, or 10.5%. Report the 5 missing outcomes separately.</p>
-</div>
-<div class="cell" data-layout-align="center">
-<div class="sourceCode cell-code" id="cb16"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href></a>n_known_example <span class="ot">&lt;-</span> <span class="dv">100</span> <span class="sc">-</span> <span class="dv">5</span></span>
-<span id="cb16-2"><a href></a><span class="fu">c</span>(<span class="at">n_known =</span> n_known_example, <span class="at">chd_percent =</span> <span class="fu">round</span>(<span class="dv">100</span> <span class="sc">*</span> <span class="dv">10</span> <span class="sc">/</span> n_known_example, <span class="dv">1</span>))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<div class="cell-output cell-output-stdout">
-<pre><code>    n_known chd_percent 
-       95.0        10.5 </code></pre>
-</div>
-</div>
-</div>
 </section>
 <section id="choose-a-numeric-summary" class="slide level2" data-section-label="Descriptive statistics and Table 1">
 <h2>Choose a numeric summary</h2>
@@ -1582,17 +1556,17 @@ Josh Lukemire
 <section id="calculate-numeric-summaries-in-r" class="slide level2 compact-output" data-section-label="Descriptive statistics and Table 1">
 <h2>Calculate numeric summaries in R</h2>
 <div class="cell" data-layout-align="center">
-<div class="sourceCode cell-code" id="cb18"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href></a>sbp_summary <span class="ot">&lt;-</span> evans <span class="sc">%&gt;%</span></span>
-<span id="cb18-2"><a href></a>  <span class="fu">group_by</span>(smoking) <span class="sc">%&gt;%</span></span>
-<span id="cb18-3"><a href></a>  <span class="fu">summarise</span>(</span>
-<span id="cb18-4"><a href></a>    <span class="at">n_valid =</span> <span class="fu">sum</span>(<span class="sc">!</span><span class="fu">is.na</span>(SBP)),</span>
-<span id="cb18-5"><a href></a>    <span class="at">mean_sbp =</span> <span class="fu">mean</span>(SBP, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
-<span id="cb18-6"><a href></a>    <span class="at">sd_sbp =</span> <span class="fu">sd</span>(SBP, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
-<span id="cb18-7"><a href></a>    <span class="at">median_sbp =</span> <span class="fu">median</span>(SBP, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
-<span id="cb18-8"><a href></a>    <span class="at">q1 =</span> <span class="fu">quantile</span>(SBP, .<span class="dv">25</span>, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
-<span id="cb18-9"><a href></a>    <span class="at">q3 =</span> <span class="fu">quantile</span>(SBP, .<span class="dv">75</span>, <span class="at">na.rm =</span> <span class="cn">TRUE</span>)</span>
-<span id="cb18-10"><a href></a>  )</span>
-<span id="cb18-11"><a href></a>sbp_summary <span class="sc">%&gt;%</span> <span class="fu">mutate</span>(<span class="fu">across</span>(<span class="fu">where</span>(is.double), <span class="sc">~</span> <span class="fu">round</span>(.x, <span class="dv">1</span>)))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb16"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href></a>sbp_summary <span class="ot">&lt;-</span> evans <span class="sc">%&gt;%</span></span>
+<span id="cb16-2"><a href></a>  <span class="fu">group_by</span>(smoking) <span class="sc">%&gt;%</span></span>
+<span id="cb16-3"><a href></a>  <span class="fu">summarize</span>(</span>
+<span id="cb16-4"><a href></a>    <span class="at">n_valid =</span> <span class="fu">sum</span>(<span class="sc">!</span><span class="fu">is.na</span>(SBP)),</span>
+<span id="cb16-5"><a href></a>    <span class="at">mean_sbp =</span> <span class="fu">mean</span>(SBP, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb16-6"><a href></a>    <span class="at">sd_sbp =</span> <span class="fu">sd</span>(SBP, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb16-7"><a href></a>    <span class="at">median_sbp =</span> <span class="fu">median</span>(SBP, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb16-8"><a href></a>    <span class="at">q1 =</span> <span class="fu">quantile</span>(SBP, .<span class="dv">25</span>, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb16-9"><a href></a>    <span class="at">q3 =</span> <span class="fu">quantile</span>(SBP, .<span class="dv">75</span>, <span class="at">na.rm =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb16-10"><a href></a>  )</span>
+<span id="cb16-11"><a href></a>sbp_summary <span class="sc">%&gt;%</span> <span class="fu">mutate</span>(<span class="fu">across</span>(<span class="fu">where</span>(is.double), <span class="sc">~</span> <span class="fu">round</span>(.x, <span class="dv">1</span>)))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code># A tibble: 2 × 7
   smoking      n_valid mean_sbp sd_sbp median_sbp    q1    q3
@@ -1603,25 +1577,16 @@ Josh Lukemire
 </div>
 <p>Quartiles mark the 25th and 75th percentiles. The interval between them contains the middle half of the distribution, allowing for ties.</p>
 </section>
-<section id="explain-center-and-spread" class="slide level2" data-section-label="Descriptive statistics and Table 1">
-<h2>Explain center and spread</h2>
-<p><strong>Question</strong> · Two groups have a mean SBP of 145 mmHg. Group A has an SD of 15 mmHg and group B has an SD of 30 mmHg. How would you describe the difference between the groups?</p>
-<div class="fragment">
-<div class="answer">
-<p><strong>Answer</strong> · The groups have the same mean. Individual readings are more variable in group B, whose SD is twice as large.</p>
-</div>
-</div>
-</section>
 <section id="make-a-labeled-chd-row-for-table-1" class="slide level2" data-section-label="Descriptive statistics and Table 1">
 <h2>Make a labeled CHD row for Table 1</h2>
 <div class="cell" data-layout-align="center">
-<div class="sourceCode cell-code" id="cb20"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a href></a>chd_row <span class="ot">&lt;-</span> group_counts <span class="sc">%&gt;%</span></span>
-<span id="cb20-2"><a href></a>  <span class="fu">transmute</span>(</span>
-<span id="cb20-3"><a href></a>    smoking,</span>
-<span id="cb20-4"><a href></a>    <span class="at">chd_percent =</span> <span class="dv">100</span> <span class="sc">*</span> n_chd <span class="sc">/</span> n_known,</span>
-<span id="cb20-5"><a href></a>    <span class="at">label =</span> <span class="fu">sprintf</span>(<span class="st">&quot;%d/%d (%.1f%%)&quot;</span>, n_chd, n_known, chd_percent)</span>
-<span id="cb20-6"><a href></a>  )</span>
-<span id="cb20-7"><a href></a>chd_row <span class="sc">%&gt;%</span> <span class="fu">select</span>(smoking, label)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb18"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href></a>chd_row <span class="ot">&lt;-</span> group_counts <span class="sc">%&gt;%</span></span>
+<span id="cb18-2"><a href></a>  <span class="fu">transmute</span>(</span>
+<span id="cb18-3"><a href></a>    smoking,</span>
+<span id="cb18-4"><a href></a>    <span class="at">chd_percent =</span> <span class="dv">100</span> <span class="sc">*</span> n_chd <span class="sc">/</span> n_known,</span>
+<span id="cb18-5"><a href></a>    <span class="at">label =</span> <span class="fu">sprintf</span>(<span class="st">&quot;%d/%d (%.1f%%)&quot;</span>, n_chd, n_known, chd_percent)</span>
+<span id="cb18-6"><a href></a>  )</span>
+<span id="cb18-7"><a href></a>chd_row <span class="sc">%&gt;%</span> <span class="fu">select</span>(smoking, label)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code># A tibble: 2 × 2
   smoking      label         
@@ -1641,9 +1606,9 @@ Josh Lukemire
 <p><strong>Answer</strong> · Use <code>smoking</code> for the headers and <code>label</code> for the entries.</p>
 </div>
 <div class="cell" data-layout-align="center">
-<div class="sourceCode cell-code" id="cb22"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb22-1"><a href></a>chd_row <span class="sc">%&gt;%</span></span>
-<span id="cb22-2"><a href></a>  <span class="fu">select</span>(smoking, label) <span class="sc">%&gt;%</span></span>
-<span id="cb22-3"><a href></a>  tidyr<span class="sc">::</span><span class="fu">pivot_wider</span>(<span class="at">names_from =</span> smoking, <span class="at">values_from =</span> label)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb20"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a href></a>chd_row <span class="sc">%&gt;%</span></span>
+<span id="cb20-2"><a href></a>  <span class="fu">select</span>(smoking, label) <span class="sc">%&gt;%</span></span>
+<span id="cb20-3"><a href></a>  tidyr<span class="sc">::</span><span class="fu">pivot_wider</span>(<span class="at">names_from =</span> smoking, <span class="at">values_from =</span> label)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code># A tibble: 1 × 2
   `Never smoked` `Ever smoked` 
@@ -1709,74 +1674,6 @@ Josh Lukemire
 </div>
 <p>Read each row as a summary of the observed cohort. In the CHD row, <code>n</code> counts participants with CHD and <code>N</code> counts participants with known CHD outcomes.</p>
 </section>
-<section id="an-overall-percentage-uses-all-valid-responses" class="slide level2" data-section-label="Descriptive statistics and Table 1">
-<h2>An overall percentage uses all valid responses</h2>
-<p>The two smoking groups have different denominators, so their group percentages contribute different amounts to the overall percentage.</p>
-<div class="cell" data-layout-align="center">
-<div class="sourceCode cell-code" id="cb24"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb24-1"><a href></a>group_counts <span class="sc">%&gt;%</span></span>
-<span id="cb24-2"><a href></a>  <span class="fu">summarise</span>(</span>
-<span id="cb24-3"><a href></a>    <span class="at">total_chd =</span> <span class="fu">sum</span>(n_chd),</span>
-<span id="cb24-4"><a href></a>    <span class="at">total_known =</span> <span class="fu">sum</span>(n_known),</span>
-<span id="cb24-5"><a href></a>    <span class="at">overall_percent =</span> <span class="dv">100</span> <span class="sc">*</span> total_chd <span class="sc">/</span> total_known</span>
-<span id="cb24-6"><a href></a>  ) <span class="sc">%&gt;%</span></span>
-<span id="cb24-7"><a href></a>  <span class="fu">mutate</span>(<span class="at">overall_percent =</span> <span class="fu">round</span>(overall_percent, <span class="dv">1</span>))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<div class="cell-output cell-output-stdout">
-<pre><code># A tibble: 1 × 3
-  total_chd total_known overall_percent
-      &lt;int&gt;       &lt;int&gt;           &lt;dbl&gt;
-1        71         609            11.7</code></pre>
-</div>
-</div>
-<p>The overall percentage is about <strong>11.7%</strong>. It counts each participant with a known outcome once.</p>
-</section>
-<section id="read-the-table-before-testing" class="slide level2" data-section-label="Descriptive statistics and Table 1">
-<h2>Read the table before testing</h2>
-<ul>
-<li>Check that the overall count matches the sum of the two group counts.</li>
-<li>Compare the units across rows. An SBP difference is measured in <strong>mmHg</strong>. A difference between CHD percentages is measured in <strong>percentage points</strong>.</li>
-<li>Identify a difference worth describing before looking at a p-value.</li>
-</ul>
-<p><strong>Question</strong> · Which two numbers in the table would you subtract to describe the observed CHD contrast?</p>
-<div class="fragment">
-<div class="answer">
-<p><strong>Answer</strong> · Subtract the percentage for never smokers from the percentage for ever smokers. The resulting difference is about +6.3 percentage points.</p>
-</div>
-</div>
-</section>
-<section id="practice-audit-one-table-1-row" class="slide level2" data-section-label="Descriptive statistics and Table 1">
-<h2>Practice · Audit one Table 1 row</h2>
-<p>A colleague reports that <strong>54 out of 609</strong>, or <strong>8.9%</strong>, of participants who ever smoked had CHD.</p>
-<p><strong>Question</strong> · How would you correct the calculation?</p>
-<ol type="1">
-<li>Which part of that calculation came from the correct group?</li>
-<li>Which denominator should the colleague have used?</li>
-<li>What does the corrected percentage describe?</li>
-</ol>
-<div class="fragment">
-<div class="answer">
-<p><strong>Answer</strong> · The numerator is 54. The denominator is 387, the number who ever smoked with known CHD status. The result is <strong>14.0%</strong>. The denominator of 609 gives the percentage of the entire cohort who both ever smoked and had CHD.</p>
-</div>
-<div class="cell" data-layout-align="center">
-<div class="sourceCode cell-code" id="cb26"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb26-1"><a href></a>group_counts <span class="sc">%&gt;%</span></span>
-<span id="cb26-2"><a href></a>  <span class="fu">filter</span>(smoking <span class="sc">==</span> <span class="st">&quot;Ever smoked&quot;</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb26-3"><a href></a>  <span class="fu">mutate</span>(<span class="at">chd_percent =</span> <span class="dv">100</span> <span class="sc">*</span> n_chd <span class="sc">/</span> n_known)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<div class="cell-output cell-output-stdout">
-<pre><code># A tibble: 1 × 5
-  smoking     n_total n_known n_chd chd_percent
-  &lt;fct&gt;         &lt;int&gt;   &lt;int&gt; &lt;int&gt;       &lt;dbl&gt;
-1 Ever smoked     387     387    54        14.0</code></pre>
-</div>
-</div>
-</div>
-</section>
-<section id="review-descriptive-statistics-and-table-1" class="slide level2" data-section-label="Descriptive statistics and Table 1">
-<h2>Review · Descriptive statistics and Table 1</h2>
-<ul>
-<li>A well-labeled Table 1 reports group sizes, variable units, and the denominators behind percentages.</li>
-<li>Use counts and percentages for categories. Choose a measure of center and spread for numeric variables.</li>
-<li>Inspect group summaries before deciding which differences are worth investigating.</li>
-</ul>
-</section>
 <section id="comparing-distributions-across-groups" class="slide level2 section-slide">
 <h2>Comparing distributions across groups</h2>
 <p><strong>So far.</strong> Table 1 describes the people and outcomes we observed.</p>
@@ -1786,11 +1683,11 @@ Josh Lukemire
 <h2>Read the two-way table</h2>
 <p><strong>Population parameters.</strong> The CHD proportions in the three age groups. To estimate each one, divide the observed CHD count by its age-group total.</p>
 <div class="cell" data-layout-align="center">
-<div class="sourceCode cell-code" id="cb28"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb28-1"><a href></a>evans <span class="ot">&lt;-</span> evans <span class="sc">%&gt;%</span></span>
-<span id="cb28-2"><a href></a>  <span class="fu">mutate</span>(<span class="at">age_group =</span> <span class="fu">cut</span>(AGE, <span class="at">breaks =</span> <span class="fu">c</span>(<span class="dv">40</span>, <span class="dv">50</span>, <span class="dv">60</span>, <span class="cn">Inf</span>), <span class="at">right =</span> <span class="cn">FALSE</span>,</span>
-<span id="cb28-3"><a href></a>                         <span class="at">labels =</span> <span class="fu">c</span>(<span class="st">&quot;40–49&quot;</span>, <span class="st">&quot;50–59&quot;</span>, <span class="st">&quot;60+&quot;</span>)))</span>
-<span id="cb28-4"><a href></a>age_chd <span class="ot">&lt;-</span> <span class="fu">xtabs</span>(<span class="sc">~</span> age_group <span class="sc">+</span> CDH, <span class="at">data =</span> evans)</span>
-<span id="cb28-5"><a href></a>age_chd</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb22"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb22-1"><a href></a>evans <span class="ot">&lt;-</span> evans <span class="sc">%&gt;%</span></span>
+<span id="cb22-2"><a href></a>  <span class="fu">mutate</span>(<span class="at">age_group =</span> <span class="fu">cut</span>(AGE, <span class="at">breaks =</span> <span class="fu">c</span>(<span class="dv">40</span>, <span class="dv">50</span>, <span class="dv">60</span>, <span class="cn">Inf</span>), <span class="at">right =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb22-3"><a href></a>                         <span class="at">labels =</span> <span class="fu">c</span>(<span class="st">&quot;40–49&quot;</span>, <span class="st">&quot;50–59&quot;</span>, <span class="st">&quot;60+&quot;</span>)))</span>
+<span id="cb22-4"><a href></a>age_chd <span class="ot">&lt;-</span> <span class="fu">xtabs</span>(<span class="sc">~</span> age_group <span class="sc">+</span> CDH, <span class="at">data =</span> evans)</span>
+<span id="cb22-5"><a href></a>age_chd</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>         CDH
 age_group   0   1
@@ -1798,7 +1695,7 @@ age_group   0   1
     50–59 183  20
     60+   128  31</code></pre>
 </div>
-<div class="sourceCode cell-code" id="cb30"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb30-1"><a href></a><span class="fu">round</span>(<span class="dv">100</span> <span class="sc">*</span> <span class="fu">prop.table</span>(age_chd, <span class="at">margin =</span> <span class="dv">1</span>), <span class="dv">1</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb24"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb24-1"><a href></a><span class="fu">round</span>(<span class="dv">100</span> <span class="sc">*</span> <span class="fu">prop.table</span>(age_chd, <span class="at">margin =</span> <span class="dv">1</span>), <span class="dv">1</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>         CDH
 age_group    0    1
@@ -1847,28 +1744,12 @@ H_0: p_1 = p_2 = p_3 \qquad \text{versus} \qquad H_A: \text{at least one differs
 <p><strong>Answer</strong> · 159 × 71 ÷ 609 = <strong>18.5 expected cases</strong>. The observed count is <strong>31</strong>, so this cell contributes to the evidence of an overall association.</p>
 </div>
 <div class="cell" data-layout-align="center">
-<div class="sourceCode cell-code" id="cb32"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb32-1"><a href></a><span class="fu">round</span>(<span class="dv">159</span> <span class="sc">*</span> <span class="dv">71</span> <span class="sc">/</span> <span class="dv">609</span>, <span class="dv">1</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb26"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb26-1"><a href></a><span class="fu">round</span>(<span class="dv">159</span> <span class="sc">*</span> <span class="dv">71</span> <span class="sc">/</span> <span class="dv">609</span>, <span class="dv">1</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>[1] 18.5</code></pre>
 </div>
 </div>
 </div>
-</section>
-<section id="where-do-the-largest-differences-appear" class="slide level2" data-section-label="Chi-square test">
-<h2>Where do the largest differences appear?</h2>
-<div class="cell" data-layout-align="center">
-<div class="sourceCode cell-code" id="cb34"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb34-1"><a href></a>expected_counts <span class="ot">&lt;-</span> <span class="fu">outer</span>(<span class="fu">rowSums</span>(age_chd), <span class="fu">colSums</span>(age_chd)) <span class="sc">/</span> <span class="fu">sum</span>(age_chd)</span>
-<span id="cb34-2"><a href></a><span class="fu">dimnames</span>(expected_counts) <span class="ot">&lt;-</span> <span class="fu">dimnames</span>(age_chd)</span>
-<span id="cb34-3"><a href></a><span class="fu">round</span>(age_chd <span class="sc">-</span> expected_counts, <span class="dv">1</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<div class="cell-output cell-output-stdout">
-<pre><code>         CDH
-age_group     0     1
-    40–49   8.8  -8.8
-    50–59   3.7  -3.7
-    60+   -12.5  12.5</code></pre>
-</div>
-</div>
-<p>The rows with positive entries in the CHD column had more cases than expected under independence. The oldest group has about <strong>12.5 more cases</strong> than expected. The signed differences help describe the pattern.</p>
 </section>
 <section id="compare-observed-counts-with-expected-counts" class="slide level2" data-section-label="Chi-square test">
 <h2>Compare observed counts with expected counts</h2>
@@ -1918,8 +1799,8 @@ X^2 = \sum_{\text{cells}} \frac{(\text{observed count} - \text{expected count})^
 <div class="columns">
 <div class="column" style="width:53%;">
 <div class="cell" data-layout-align="center">
-<div class="sourceCode cell-code" id="cb36"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb36-1"><a href></a>age_chd_test <span class="ot">&lt;-</span> <span class="fu">chisq.test</span>(age_chd)</span>
-<span id="cb36-2"><a href></a>age_chd_test</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb28"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb28-1"><a href></a>age_chd_test <span class="ot">&lt;-</span> <span class="fu">chisq.test</span>(age_chd)</span>
+<span id="cb28-2"><a href></a>age_chd_test</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>
     Pearson&#39;s Chi-squared test
@@ -1927,7 +1808,7 @@ X^2 = \sum_{\text{cells}} \frac{(\text{observed count} - \text{expected count})^
 data:  age_chd
 X-squared = 13.17, df = 2, p-value = 0.001381</code></pre>
 </div>
-<div class="sourceCode cell-code" id="cb38"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb38-1"><a href></a><span class="fu">round</span>(age_chd_test<span class="sc">$</span>expected, <span class="dv">1</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb30"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb30-1"><a href></a><span class="fu">round</span>(age_chd_test<span class="sc">$</span>expected, <span class="dv">1</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>         CDH
 age_group     0    1
@@ -2004,9 +1885,9 @@ age_group     0    1
 <h2>Records, counts, and denominators</h2>
 <p><strong>Population parameter.</strong> The difference in CHD proportions between ever and never smokers, in that order.</p>
 <div class="cell" data-layout-align="center">
-<div class="sourceCode cell-code" id="cb40"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb40-1"><a href></a>chd_by_smoking <span class="ot">&lt;-</span> group_counts <span class="sc">%&gt;%</span></span>
-<span id="cb40-2"><a href></a>  <span class="fu">mutate</span>(<span class="at">proportion =</span> n_chd <span class="sc">/</span> n_known)</span>
-<span id="cb40-3"><a href></a>chd_by_smoking</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb32"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb32-1"><a href></a>chd_by_smoking <span class="ot">&lt;-</span> group_counts <span class="sc">%&gt;%</span></span>
+<span id="cb32-2"><a href></a>  <span class="fu">mutate</span>(<span class="at">proportion =</span> n_chd <span class="sc">/</span> n_known)</span>
+<span id="cb32-3"><a href></a>chd_by_smoking</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code># A tibble: 2 × 5
   smoking      n_total n_known n_chd proportion
@@ -2020,11 +1901,11 @@ age_group     0    1
 <section id="estimate-the-difference-in-percentage-points" class="slide level2" data-section-label="Comparing two proportions">
 <h2>Estimate the difference in percentage points</h2>
 <div class="cell" data-layout-align="center">
-<div class="sourceCode cell-code" id="cb42"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb42-1"><a href></a>chd_difference <span class="ot">&lt;-</span> <span class="fu">with</span>(</span>
-<span id="cb42-2"><a href></a>  chd_by_smoking,</span>
-<span id="cb42-3"><a href></a>  proportion[smoking <span class="sc">==</span> <span class="st">&quot;Ever smoked&quot;</span>] <span class="sc">-</span> proportion[smoking <span class="sc">==</span> <span class="st">&quot;Never smoked&quot;</span>]</span>
-<span id="cb42-4"><a href></a>)</span>
-<span id="cb42-5"><a href></a><span class="fu">round</span>(<span class="dv">100</span> <span class="sc">*</span> chd_difference, <span class="dv">1</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb34"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb34-1"><a href></a>chd_difference <span class="ot">&lt;-</span> <span class="fu">with</span>(</span>
+<span id="cb34-2"><a href></a>  chd_by_smoking,</span>
+<span id="cb34-3"><a href></a>  proportion[smoking <span class="sc">==</span> <span class="st">&quot;Ever smoked&quot;</span>] <span class="sc">-</span> proportion[smoking <span class="sc">==</span> <span class="st">&quot;Never smoked&quot;</span>]</span>
+<span id="cb34-4"><a href></a>)</span>
+<span id="cb34-5"><a href></a><span class="fu">round</span>(<span class="dv">100</span> <span class="sc">*</span> chd_difference, <span class="dv">1</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>[1] 6.3</code></pre>
 </div>
@@ -2039,10 +1920,10 @@ age_group     0    1
 <p><strong>Answer</strong> · The absolute difference is about <strong>6.3 percentage points</strong>. Relative to 7.7%, the difference is about 6.3 ÷ 7.7, or <strong>82% higher</strong>. Name the scale when reporting either quantity.</p>
 </div>
 <div class="cell" data-layout-align="center">
-<div class="sourceCode cell-code" id="cb44"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb44-1"><a href></a>p_ever <span class="ot">&lt;-</span> chd_by_smoking<span class="sc">$</span>proportion[chd_by_smoking<span class="sc">$</span>smoking <span class="sc">==</span> <span class="st">&quot;Ever smoked&quot;</span>]</span>
-<span id="cb44-2"><a href></a>p_never <span class="ot">&lt;-</span> chd_by_smoking<span class="sc">$</span>proportion[chd_by_smoking<span class="sc">$</span>smoking <span class="sc">==</span> <span class="st">&quot;Never smoked&quot;</span>]</span>
-<span id="cb44-3"><a href></a><span class="fu">round</span>(<span class="dv">100</span> <span class="sc">*</span> <span class="fu">c</span>(<span class="at">percentage_points =</span> p_ever <span class="sc">-</span> p_never,</span>
-<span id="cb44-4"><a href></a>              <span class="at">relative_percent =</span> p_ever <span class="sc">/</span> p_never <span class="sc">-</span> <span class="dv">1</span>), <span class="dv">1</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb36"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb36-1"><a href></a>p_ever <span class="ot">&lt;-</span> chd_by_smoking<span class="sc">$</span>proportion[chd_by_smoking<span class="sc">$</span>smoking <span class="sc">==</span> <span class="st">&quot;Ever smoked&quot;</span>]</span>
+<span id="cb36-2"><a href></a>p_never <span class="ot">&lt;-</span> chd_by_smoking<span class="sc">$</span>proportion[chd_by_smoking<span class="sc">$</span>smoking <span class="sc">==</span> <span class="st">&quot;Never smoked&quot;</span>]</span>
+<span id="cb36-3"><a href></a><span class="fu">round</span>(<span class="dv">100</span> <span class="sc">*</span> <span class="fu">c</span>(<span class="at">percentage_points =</span> p_ever <span class="sc">-</span> p_never,</span>
+<span id="cb36-4"><a href></a>              <span class="at">relative_percent =</span> p_ever <span class="sc">/</span> p_never <span class="sc">-</span> <span class="dv">1</span>), <span class="dv">1</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>percentage_points  relative_percent 
               6.3              82.2 </code></pre>
@@ -2064,8 +1945,8 @@ H_0: p_E - p_N = 0 \qquad \text{versus} \qquad H_A: p_E - p_N \ne 0.
 <section id="check-the-success-counts-and-trials" class="slide level2" data-section-label="Comparing two proportions">
 <h2>Check the success counts and trials</h2>
 <div class="cell" data-layout-align="center">
-<div class="sourceCode cell-code" id="cb46"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb46-1"><a href></a>chd_by_smoking <span class="sc">%&gt;%</span></span>
-<span id="cb46-2"><a href></a>  <span class="fu">transmute</span>(smoking, <span class="at">success =</span> n_chd, <span class="at">other =</span> n_known <span class="sc">-</span> n_chd, <span class="at">trials =</span> n_known)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb38"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb38-1"><a href></a>chd_by_smoking <span class="sc">%&gt;%</span></span>
+<span id="cb38-2"><a href></a>  <span class="fu">transmute</span>(smoking, <span class="at">success =</span> n_chd, <span class="at">other =</span> n_known <span class="sc">-</span> n_chd, <span class="at">trials =</span> n_known)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code># A tibble: 2 × 4
   smoking      success other trials
@@ -2082,11 +1963,11 @@ H_0: p_E - p_N = 0 \qquad \text{versus} \qquad H_A: p_E - p_N \ne 0.
 <div class="columns">
 <div class="column" style="width:55%;">
 <div class="cell" data-layout-align="center">
-<div class="sourceCode cell-code" id="cb48"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb48-1"><a href></a>chd_inputs <span class="ot">&lt;-</span> chd_by_smoking <span class="sc">%&gt;%</span> <span class="fu">arrange</span>(<span class="fu">desc</span>(smoking))</span>
-<span id="cb48-2"><a href></a>chd_test <span class="ot">&lt;-</span> <span class="fu">prop.test</span>(<span class="at">x =</span> chd_inputs<span class="sc">$</span>n_chd,</span>
-<span id="cb48-3"><a href></a>                      <span class="at">n =</span> chd_inputs<span class="sc">$</span>n_known,</span>
-<span id="cb48-4"><a href></a>                      <span class="at">correct =</span> <span class="cn">FALSE</span>)</span>
-<span id="cb48-5"><a href></a>chd_test</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb40"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb40-1"><a href></a>chd_inputs <span class="ot">&lt;-</span> chd_by_smoking <span class="sc">%&gt;%</span> <span class="fu">arrange</span>(<span class="fu">desc</span>(smoking))</span>
+<span id="cb40-2"><a href></a>chd_test <span class="ot">&lt;-</span> <span class="fu">prop.test</span>(<span class="at">x =</span> chd_inputs<span class="sc">$</span>n_chd,</span>
+<span id="cb40-3"><a href></a>                      <span class="at">n =</span> chd_inputs<span class="sc">$</span>n_known,</span>
+<span id="cb40-4"><a href></a>                      <span class="at">correct =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb40-5"><a href></a>chd_test</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>
     2-sample test for equality of proportions without continuity correction
@@ -2122,15 +2003,15 @@ sample estimates:
 <section id="compare-the-two-tests-for-this-two-by-two-table" class="slide level2" data-section-label="Comparing two proportions">
 <h2>Compare the two tests for this two-by-two table</h2>
 <div class="cell" data-layout-align="center">
-<div class="sourceCode cell-code" id="cb50"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb50-1"><a href></a>smoking_chd <span class="ot">&lt;-</span> <span class="fu">xtabs</span>(<span class="sc">~</span> smoking <span class="sc">+</span> CDH, <span class="at">data =</span> evans)</span>
-<span id="cb50-2"><a href></a>smoking_chisq <span class="ot">&lt;-</span> <span class="fu">chisq.test</span>(smoking_chd, <span class="at">correct =</span> <span class="cn">FALSE</span>)</span>
-<span id="cb50-3"><a href></a>pooled_chd <span class="ot">&lt;-</span> <span class="fu">sum</span>(chd_inputs<span class="sc">$</span>n_chd) <span class="sc">/</span> <span class="fu">sum</span>(chd_inputs<span class="sc">$</span>n_known)</span>
-<span id="cb50-4"><a href></a>null_se <span class="ot">&lt;-</span> <span class="fu">sqrt</span>(pooled_chd <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> pooled_chd) <span class="sc">*</span> <span class="fu">sum</span>(<span class="dv">1</span> <span class="sc">/</span> chd_inputs<span class="sc">$</span>n_known))</span>
-<span id="cb50-5"><a href></a>observed_z <span class="ot">&lt;-</span> chd_difference <span class="sc">/</span> null_se</span>
-<span id="cb50-6"><a href></a></span>
-<span id="cb50-7"><a href></a><span class="fu">round</span>(<span class="fu">c</span>(<span class="at">normal_tails =</span> <span class="dv">2</span> <span class="sc">*</span> <span class="fu">pnorm</span>(<span class="sc">-</span><span class="fu">abs</span>(observed_z)),</span>
-<span id="cb50-8"><a href></a>        <span class="at">chi_square =</span> smoking_chisq<span class="sc">$</span>p.value,</span>
-<span id="cb50-9"><a href></a>        <span class="at">two_proportions =</span> chd_test<span class="sc">$</span>p.value), <span class="dv">4</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb42"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb42-1"><a href></a>smoking_chd <span class="ot">&lt;-</span> <span class="fu">xtabs</span>(<span class="sc">~</span> smoking <span class="sc">+</span> CDH, <span class="at">data =</span> evans)</span>
+<span id="cb42-2"><a href></a>smoking_chisq <span class="ot">&lt;-</span> <span class="fu">chisq.test</span>(smoking_chd, <span class="at">correct =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb42-3"><a href></a>pooled_chd <span class="ot">&lt;-</span> <span class="fu">sum</span>(chd_inputs<span class="sc">$</span>n_chd) <span class="sc">/</span> <span class="fu">sum</span>(chd_inputs<span class="sc">$</span>n_known)</span>
+<span id="cb42-4"><a href></a>null_se <span class="ot">&lt;-</span> <span class="fu">sqrt</span>(pooled_chd <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> pooled_chd) <span class="sc">*</span> <span class="fu">sum</span>(<span class="dv">1</span> <span class="sc">/</span> chd_inputs<span class="sc">$</span>n_known))</span>
+<span id="cb42-5"><a href></a>observed_z <span class="ot">&lt;-</span> chd_difference <span class="sc">/</span> null_se</span>
+<span id="cb42-6"><a href></a></span>
+<span id="cb42-7"><a href></a><span class="fu">round</span>(<span class="fu">c</span>(<span class="at">normal_tails =</span> <span class="dv">2</span> <span class="sc">*</span> <span class="fu">pnorm</span>(<span class="sc">-</span><span class="fu">abs</span>(observed_z)),</span>
+<span id="cb42-8"><a href></a>        <span class="at">chi_square =</span> smoking_chisq<span class="sc">$</span>p.value,</span>
+<span id="cb42-9"><a href></a>        <span class="at">two_proportions =</span> chd_test<span class="sc">$</span>p.value), <span class="dv">4</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>   normal_tails      chi_square two_proportions 
          0.0198          0.0198          0.0198 </code></pre>
@@ -2191,20 +2072,20 @@ sample estimates:
 <p><strong>Answer</strong> · The difference changes sign. Negate the interval endpoints and reverse their order. The two-sided p-value stays the same.</p>
 </div>
 <div class="cell" data-layout-align="center">
-<div class="sourceCode cell-code" id="cb52"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb52-1"><a href></a>reversed_test <span class="ot">&lt;-</span> <span class="fu">prop.test</span>(<span class="fu">rev</span>(chd_inputs<span class="sc">$</span>n_chd), <span class="fu">rev</span>(chd_inputs<span class="sc">$</span>n_known),</span>
-<span id="cb52-2"><a href></a>                           <span class="at">correct =</span> <span class="cn">FALSE</span>)</span>
-<span id="cb52-3"><a href></a><span class="fu">round</span>(<span class="dv">100</span> <span class="sc">*</span> (reversed_test<span class="sc">$</span>estimate[<span class="dv">1</span>] <span class="sc">-</span> reversed_test<span class="sc">$</span>estimate[<span class="dv">2</span>]), <span class="dv">1</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb44"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb44-1"><a href></a>reversed_test <span class="ot">&lt;-</span> <span class="fu">prop.test</span>(<span class="fu">rev</span>(chd_inputs<span class="sc">$</span>n_chd), <span class="fu">rev</span>(chd_inputs<span class="sc">$</span>n_known),</span>
+<span id="cb44-2"><a href></a>                           <span class="at">correct =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb44-3"><a href></a><span class="fu">round</span>(<span class="dv">100</span> <span class="sc">*</span> (reversed_test<span class="sc">$</span>estimate[<span class="dv">1</span>] <span class="sc">-</span> reversed_test<span class="sc">$</span>estimate[<span class="dv">2</span>]), <span class="dv">1</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>prop 1 
   -6.3 </code></pre>
 </div>
-<div class="sourceCode cell-code" id="cb54"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb54-1"><a href></a><span class="fu">round</span>(<span class="dv">100</span> <span class="sc">*</span> reversed_test<span class="sc">$</span>conf.int, <span class="dv">1</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb46"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb46-1"><a href></a><span class="fu">round</span>(<span class="dv">100</span> <span class="sc">*</span> reversed_test<span class="sc">$</span>conf.int, <span class="dv">1</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>[1] -11.2  -1.4
 attr(,&quot;conf.level&quot;)
 [1] 0.95</code></pre>
 </div>
-<div class="sourceCode cell-code" id="cb56"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb56-1"><a href></a><span class="fu">round</span>(<span class="fu">c</span>(<span class="at">original =</span> chd_test<span class="sc">$</span>p.value, <span class="at">reversed =</span> reversed_test<span class="sc">$</span>p.value), <span class="dv">4</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb48"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb48-1"><a href></a><span class="fu">round</span>(<span class="fu">c</span>(<span class="at">original =</span> chd_test<span class="sc">$</span>p.value, <span class="at">reversed =</span> reversed_test<span class="sc">$</span>p.value), <span class="dv">4</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>original reversed 
   0.0198   0.0198 </code></pre>
@@ -2216,9 +2097,9 @@ attr(,&quot;conf.level&quot;)
 <h2>The comparison is unadjusted</h2>
 <p>The two-proportion test compares everyone who ever smoked with everyone who never smoked. These groups can differ in age and other characteristics.</p>
 <div class="cell" data-layout-align="center">
-<div class="sourceCode cell-code" id="cb58"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb58-1"><a href></a>evans <span class="sc">%&gt;%</span></span>
-<span id="cb58-2"><a href></a>  <span class="fu">group_by</span>(smoking) <span class="sc">%&gt;%</span></span>
-<span id="cb58-3"><a href></a>  <span class="fu">summarise</span>(<span class="at">mean_age =</span> <span class="fu">round</span>(<span class="fu">mean</span>(AGE), <span class="dv">1</span>), <span class="at">.groups =</span> <span class="st">&quot;drop&quot;</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb50"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb50-1"><a href></a>evans <span class="sc">%&gt;%</span></span>
+<span id="cb50-2"><a href></a>  <span class="fu">group_by</span>(smoking) <span class="sc">%&gt;%</span></span>
+<span id="cb50-3"><a href></a>  <span class="fu">summarize</span>(<span class="at">mean_age =</span> <span class="fu">round</span>(<span class="fu">mean</span>(AGE), <span class="dv">1</span>), <span class="at">.groups =</span> <span class="st">&quot;drop&quot;</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code># A tibble: 2 × 2
   smoking      mean_age
@@ -2296,12 +2177,12 @@ attr(,&quot;conf.level&quot;)
 <section id="check-spread-with-plots-and-group-summaries" class="slide level2 compact-output" data-section-label="Welch t-test">
 <h2>Check spread with plots and group summaries</h2>
 <div class="cell" data-layout-align="center">
-<div class="sourceCode cell-code" id="cb60"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb60-1"><a href></a>spread_summary <span class="ot">&lt;-</span> evans <span class="sc">%&gt;%</span></span>
-<span id="cb60-2"><a href></a>  <span class="fu">group_by</span>(smoking) <span class="sc">%&gt;%</span></span>
-<span id="cb60-3"><a href></a>  <span class="fu">summarise</span>(<span class="at">n =</span> <span class="fu">sum</span>(<span class="sc">!</span><span class="fu">is.na</span>(SBP)),</span>
-<span id="cb60-4"><a href></a>            <span class="at">sd =</span> <span class="fu">sd</span>(SBP, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
-<span id="cb60-5"><a href></a>            <span class="at">iqr =</span> <span class="fu">IQR</span>(SBP, <span class="at">na.rm =</span> <span class="cn">TRUE</span>))</span>
-<span id="cb60-6"><a href></a>spread_summary <span class="sc">%&gt;%</span> <span class="fu">mutate</span>(<span class="fu">across</span>(<span class="fu">c</span>(sd, iqr), <span class="sc">~</span> <span class="fu">round</span>(.x, <span class="dv">1</span>)))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb52"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb52-1"><a href></a>spread_summary <span class="ot">&lt;-</span> evans <span class="sc">%&gt;%</span></span>
+<span id="cb52-2"><a href></a>  <span class="fu">group_by</span>(smoking) <span class="sc">%&gt;%</span></span>
+<span id="cb52-3"><a href></a>  <span class="fu">summarize</span>(<span class="at">n =</span> <span class="fu">sum</span>(<span class="sc">!</span><span class="fu">is.na</span>(SBP)),</span>
+<span id="cb52-4"><a href></a>            <span class="at">sd =</span> <span class="fu">sd</span>(SBP, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb52-5"><a href></a>            <span class="at">iqr =</span> <span class="fu">IQR</span>(SBP, <span class="at">na.rm =</span> <span class="cn">TRUE</span>))</span>
+<span id="cb52-6"><a href></a>spread_summary <span class="sc">%&gt;%</span> <span class="fu">mutate</span>(<span class="fu">across</span>(<span class="fu">c</span>(sd, iqr), <span class="sc">~</span> <span class="fu">round</span>(.x, <span class="dv">1</span>)))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code># A tibble: 2 × 4
   smoking          n    sd   iqr
@@ -2321,9 +2202,9 @@ attr(,&quot;conf.level&quot;)
 <section id="calculate-the-observed-mean-difference" class="slide level2" data-section-label="Welch t-test">
 <h2>Calculate the observed mean difference</h2>
 <div class="cell" data-layout-align="center">
-<div class="sourceCode cell-code" id="cb62"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb62-1"><a href></a>sbp_summary <span class="sc">%&gt;%</span></span>
-<span id="cb62-2"><a href></a>  <span class="fu">select</span>(smoking, n_valid, mean_sbp, sd_sbp) <span class="sc">%&gt;%</span></span>
-<span id="cb62-3"><a href></a>  <span class="fu">mutate</span>(<span class="fu">across</span>(<span class="fu">c</span>(mean_sbp, sd_sbp), <span class="sc">~</span> <span class="fu">round</span>(.x, <span class="dv">1</span>)))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb54"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb54-1"><a href></a>sbp_summary <span class="sc">%&gt;%</span></span>
+<span id="cb54-2"><a href></a>  <span class="fu">select</span>(smoking, n_valid, mean_sbp, sd_sbp) <span class="sc">%&gt;%</span></span>
+<span id="cb54-3"><a href></a>  <span class="fu">mutate</span>(<span class="fu">across</span>(<span class="fu">c</span>(mean_sbp, sd_sbp), <span class="sc">~</span> <span class="fu">round</span>(.x, <span class="dv">1</span>)))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code># A tibble: 2 × 4
   smoking      n_valid mean_sbp sd_sbp
@@ -2331,11 +2212,11 @@ attr(,&quot;conf.level&quot;)
 1 Never smoked     222     145    27.7
 2 Ever smoked      387     146.   27.4</code></pre>
 </div>
-<div class="sourceCode cell-code" id="cb64"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb64-1"><a href></a>sbp_difference <span class="ot">&lt;-</span> sbp_summary <span class="sc">%&gt;%</span></span>
-<span id="cb64-2"><a href></a>  <span class="fu">arrange</span>(smoking) <span class="sc">%&gt;%</span></span>
-<span id="cb64-3"><a href></a>  <span class="fu">pull</span>(mean_sbp) <span class="sc">%&gt;%</span></span>
-<span id="cb64-4"><a href></a>  <span class="fu">diff</span>()</span>
-<span id="cb64-5"><a href></a><span class="fu">round</span>(sbp_difference, <span class="dv">1</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb56"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb56-1"><a href></a>sbp_difference <span class="ot">&lt;-</span> sbp_summary <span class="sc">%&gt;%</span></span>
+<span id="cb56-2"><a href></a>  <span class="fu">arrange</span>(smoking) <span class="sc">%&gt;%</span></span>
+<span id="cb56-3"><a href></a>  <span class="fu">pull</span>(mean_sbp) <span class="sc">%&gt;%</span></span>
+<span id="cb56-4"><a href></a>  <span class="fu">diff</span>()</span>
+<span id="cb56-5"><a href></a><span class="fu">round</span>(sbp_difference, <span class="dv">1</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>[1] 0.8</code></pre>
 </div>
@@ -2350,12 +2231,12 @@ attr(,&quot;conf.level&quot;)
 <p><strong>Answer</strong> · The mean would increase by 40 divided by the group size. The median would stay the same because the middle observations did not change.</p>
 </div>
 <div class="cell" data-layout-align="center">
-<div class="sourceCode cell-code" id="cb66"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb66-1"><a href></a>sbp_before <span class="ot">&lt;-</span> evans <span class="sc">%&gt;%</span> <span class="fu">filter</span>(SMK <span class="sc">==</span> <span class="dv">1</span>) <span class="sc">%&gt;%</span> <span class="fu">pull</span>(SBP)</span>
-<span id="cb66-2"><a href></a>sbp_after <span class="ot">&lt;-</span> sbp_before</span>
-<span id="cb66-3"><a href></a>sbp_after[<span class="fu">which.max</span>(sbp_after)] <span class="ot">&lt;-</span> <span class="fu">max</span>(sbp_after) <span class="sc">+</span> <span class="dv">40</span></span>
-<span id="cb66-4"><a href></a></span>
-<span id="cb66-5"><a href></a><span class="fu">round</span>(<span class="fu">c</span>(<span class="at">mean_change =</span> <span class="fu">mean</span>(sbp_after) <span class="sc">-</span> <span class="fu">mean</span>(sbp_before),</span>
-<span id="cb66-6"><a href></a>        <span class="at">median_change =</span> <span class="fu">median</span>(sbp_after) <span class="sc">-</span> <span class="fu">median</span>(sbp_before)), <span class="dv">2</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb58"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb58-1"><a href></a>sbp_before <span class="ot">&lt;-</span> evans <span class="sc">%&gt;%</span> <span class="fu">filter</span>(SMK <span class="sc">==</span> <span class="dv">1</span>) <span class="sc">%&gt;%</span> <span class="fu">pull</span>(SBP)</span>
+<span id="cb58-2"><a href></a>sbp_after <span class="ot">&lt;-</span> sbp_before</span>
+<span id="cb58-3"><a href></a>sbp_after[<span class="fu">which.max</span>(sbp_after)] <span class="ot">&lt;-</span> <span class="fu">max</span>(sbp_after) <span class="sc">+</span> <span class="dv">40</span></span>
+<span id="cb58-4"><a href></a></span>
+<span id="cb58-5"><a href></a><span class="fu">round</span>(<span class="fu">c</span>(<span class="at">mean_change =</span> <span class="fu">mean</span>(sbp_after) <span class="sc">-</span> <span class="fu">mean</span>(sbp_before),</span>
+<span id="cb58-6"><a href></a>        <span class="at">median_change =</span> <span class="fu">median</span>(sbp_after) <span class="sc">-</span> <span class="fu">median</span>(sbp_before)), <span class="dv">2</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>  mean_change median_change 
           0.1           0.0 </code></pre>
@@ -2369,13 +2250,13 @@ attr(,&quot;conf.level&quot;)
 <div class="columns">
 <div class="column" style="width:57%;">
 <div class="cell" data-layout-align="center">
-<div class="sourceCode cell-code" id="cb68"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb68-1"><a href></a>sbp_spread <span class="ot">&lt;-</span> evans <span class="sc">%&gt;%</span></span>
-<span id="cb68-2"><a href></a>  <span class="fu">group_by</span>(smoking) <span class="sc">%&gt;%</span></span>
-<span id="cb68-3"><a href></a>  <span class="fu">mutate</span>(<span class="at">distance =</span> <span class="fu">abs</span>(SBP <span class="sc">-</span> <span class="fu">median</span>(SBP, <span class="at">na.rm =</span> <span class="cn">TRUE</span>))) <span class="sc">%&gt;%</span></span>
-<span id="cb68-4"><a href></a>  <span class="fu">ungroup</span>()</span>
-<span id="cb68-5"><a href></a></span>
-<span id="cb68-6"><a href></a>spread_fit <span class="ot">&lt;-</span> <span class="fu">lm</span>(distance <span class="sc">~</span> smoking, <span class="at">data =</span> sbp_spread)</span>
-<span id="cb68-7"><a href></a><span class="fu">anova</span>(spread_fit)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb60"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb60-1"><a href></a>sbp_spread <span class="ot">&lt;-</span> evans <span class="sc">%&gt;%</span></span>
+<span id="cb60-2"><a href></a>  <span class="fu">group_by</span>(smoking) <span class="sc">%&gt;%</span></span>
+<span id="cb60-3"><a href></a>  <span class="fu">mutate</span>(<span class="at">distance =</span> <span class="fu">abs</span>(SBP <span class="sc">-</span> <span class="fu">median</span>(SBP, <span class="at">na.rm =</span> <span class="cn">TRUE</span>))) <span class="sc">%&gt;%</span></span>
+<span id="cb60-4"><a href></a>  <span class="fu">ungroup</span>()</span>
+<span id="cb60-5"><a href></a></span>
+<span id="cb60-6"><a href></a>spread_fit <span class="ot">&lt;-</span> <span class="fu">lm</span>(distance <span class="sc">~</span> smoking, <span class="at">data =</span> sbp_spread)</span>
+<span id="cb60-7"><a href></a><span class="fu">anova</span>(spread_fit)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Analysis of Variance Table
 
@@ -2401,7 +2282,7 @@ Residuals 607 217635  358.54               </code></pre>
 <div class="columns">
 <div class="column" style="width:55%;">
 <div class="cell" data-layout-align="center">
-<div class="sourceCode cell-code" id="cb70"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb70-1"><a href></a><span class="fu">summary</span>(spread_fit)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb62"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb62-1"><a href></a><span class="fu">summary</span>(spread_fit)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>
 Call:
@@ -2434,9 +2315,9 @@ F-statistic: 0.001245 on 1 and 607 DF,  p-value: 0.9719</code></pre>
 <section id="each-group-contributes-to-the-standard-error" class="slide level2" data-section-label="Welch t-test">
 <h2>Each group contributes to the standard error</h2>
 <div class="cell" data-layout-align="center">
-<div class="sourceCode cell-code" id="cb72"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb72-1"><a href></a>sbp_summary <span class="sc">%&gt;%</span></span>
-<span id="cb72-2"><a href></a>  <span class="fu">transmute</span>(smoking, n_valid, <span class="at">sd_sbp =</span> <span class="fu">round</span>(sd_sbp, <span class="dv">1</span>),</span>
-<span id="cb72-3"><a href></a>            <span class="at">variance_term =</span> <span class="fu">round</span>(sd_sbp<span class="sc">^</span><span class="dv">2</span> <span class="sc">/</span> n_valid, <span class="dv">2</span>))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb64"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb64-1"><a href></a>sbp_summary <span class="sc">%&gt;%</span></span>
+<span id="cb64-2"><a href></a>  <span class="fu">transmute</span>(smoking, n_valid, <span class="at">sd_sbp =</span> <span class="fu">round</span>(sd_sbp, <span class="dv">1</span>),</span>
+<span id="cb64-3"><a href></a>            <span class="at">variance_term =</span> <span class="fu">round</span>(sd_sbp<span class="sc">^</span><span class="dv">2</span> <span class="sc">/</span> n_valid, <span class="dv">2</span>))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code># A tibble: 2 × 4
   smoking      n_valid sd_sbp variance_term
@@ -2485,11 +2366,11 @@ t = \frac{\text{observed difference} - 0}{\text{estimated standard error}}
 <div class="columns">
 <div class="column" style="width:54%;">
 <div class="cell" data-layout-align="center">
-<div class="sourceCode cell-code" id="cb74"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb74-1"><a href></a>sbp_ever <span class="ot">&lt;-</span> evans <span class="sc">%&gt;%</span> <span class="fu">filter</span>(SMK <span class="sc">==</span> <span class="dv">1</span>) <span class="sc">%&gt;%</span> <span class="fu">pull</span>(SBP)</span>
-<span id="cb74-2"><a href></a>sbp_never <span class="ot">&lt;-</span> evans <span class="sc">%&gt;%</span> <span class="fu">filter</span>(SMK <span class="sc">==</span> <span class="dv">0</span>) <span class="sc">%&gt;%</span> <span class="fu">pull</span>(SBP)</span>
-<span id="cb74-3"><a href></a></span>
-<span id="cb74-4"><a href></a>sbp_test <span class="ot">&lt;-</span> <span class="fu">t.test</span>(sbp_ever, sbp_never, <span class="at">var.equal =</span> <span class="cn">FALSE</span>)</span>
-<span id="cb74-5"><a href></a>sbp_test</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb66"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb66-1"><a href></a>sbp_ever <span class="ot">&lt;-</span> evans <span class="sc">%&gt;%</span> <span class="fu">filter</span>(SMK <span class="sc">==</span> <span class="dv">1</span>) <span class="sc">%&gt;%</span> <span class="fu">pull</span>(SBP)</span>
+<span id="cb66-2"><a href></a>sbp_never <span class="ot">&lt;-</span> evans <span class="sc">%&gt;%</span> <span class="fu">filter</span>(SMK <span class="sc">==</span> <span class="dv">0</span>) <span class="sc">%&gt;%</span> <span class="fu">pull</span>(SBP)</span>
+<span id="cb66-3"><a href></a></span>
+<span id="cb66-4"><a href></a>sbp_test <span class="ot">&lt;-</span> <span class="fu">t.test</span>(sbp_ever, sbp_never, <span class="at">var.equal =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb66-5"><a href></a>sbp_test</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>
     Welch Two Sample t-test
@@ -2516,13 +2397,13 @@ mean of x mean of y
 <section id="compare-welch-and-pooled-results" class="slide level2" data-section-label="Welch t-test">
 <h2>Compare Welch and pooled results</h2>
 <div class="cell" data-layout-align="center">
-<div class="sourceCode cell-code" id="cb76"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb76-1"><a href></a>sbp_pooled <span class="ot">&lt;-</span> <span class="fu">t.test</span>(sbp_ever, sbp_never, <span class="at">var.equal =</span> <span class="cn">TRUE</span>)</span>
-<span id="cb76-2"><a href></a><span class="fu">data.frame</span>(</span>
-<span id="cb76-3"><a href></a>  <span class="at">method =</span> <span class="fu">c</span>(<span class="st">&quot;Welch&quot;</span>, <span class="st">&quot;Pooled&quot;</span>),</span>
-<span id="cb76-4"><a href></a>  <span class="at">df =</span> <span class="fu">round</span>(<span class="fu">c</span>(sbp_test<span class="sc">$</span>parameter, sbp_pooled<span class="sc">$</span>parameter), <span class="dv">1</span>),</span>
-<span id="cb76-5"><a href></a>  <span class="at">lower =</span> <span class="fu">round</span>(<span class="fu">c</span>(sbp_test<span class="sc">$</span>conf.int[<span class="dv">1</span>], sbp_pooled<span class="sc">$</span>conf.int[<span class="dv">1</span>]), <span class="dv">2</span>),</span>
-<span id="cb76-6"><a href></a>  <span class="at">upper =</span> <span class="fu">round</span>(<span class="fu">c</span>(sbp_test<span class="sc">$</span>conf.int[<span class="dv">2</span>], sbp_pooled<span class="sc">$</span>conf.int[<span class="dv">2</span>]), <span class="dv">2</span>)</span>
-<span id="cb76-7"><a href></a>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb68"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb68-1"><a href></a>sbp_pooled <span class="ot">&lt;-</span> <span class="fu">t.test</span>(sbp_ever, sbp_never, <span class="at">var.equal =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb68-2"><a href></a><span class="fu">data.frame</span>(</span>
+<span id="cb68-3"><a href></a>  <span class="at">method =</span> <span class="fu">c</span>(<span class="st">&quot;Welch&quot;</span>, <span class="st">&quot;Pooled&quot;</span>),</span>
+<span id="cb68-4"><a href></a>  <span class="at">df =</span> <span class="fu">round</span>(<span class="fu">c</span>(sbp_test<span class="sc">$</span>parameter, sbp_pooled<span class="sc">$</span>parameter), <span class="dv">1</span>),</span>
+<span id="cb68-5"><a href></a>  <span class="at">lower =</span> <span class="fu">round</span>(<span class="fu">c</span>(sbp_test<span class="sc">$</span>conf.int[<span class="dv">1</span>], sbp_pooled<span class="sc">$</span>conf.int[<span class="dv">1</span>]), <span class="dv">2</span>),</span>
+<span id="cb68-6"><a href></a>  <span class="at">upper =</span> <span class="fu">round</span>(<span class="fu">c</span>(sbp_test<span class="sc">$</span>conf.int[<span class="dv">2</span>], sbp_pooled<span class="sc">$</span>conf.int[<span class="dv">2</span>]), <span class="dv">2</span>)</span>
+<span id="cb68-7"><a href></a>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>  method    df lower upper
 1  Welch 456.9 -3.75  5.38
@@ -2745,7 +2626,7 @@ mean of x mean of y
 <p><strong>Answer</strong> · The residual is <strong>−15 mmHg</strong>. The observed point lies 15 mmHg below the fitted line at that participant’s age.</p>
 </div>
 <div class="cell" data-layout-align="center">
-<div class="sourceCode cell-code" id="cb78"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb78-1"><a href></a><span class="fu">c</span>(<span class="at">residual_mmHg =</span> <span class="dv">140</span> <span class="sc">-</span> <span class="dv">155</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb70"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb70-1"><a href></a><span class="fu">c</span>(<span class="at">residual_mmHg =</span> <span class="dv">140</span> <span class="sc">-</span> <span class="dv">155</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>residual_mmHg 
           -15 </code></pre>
@@ -2756,13 +2637,13 @@ mean of x mean of y
 <section id="fit-the-line-in-r" class="slide level2" data-section-label="Simple linear regression">
 <h2>Fit the line in R</h2>
 <div class="cell" data-layout-align="center">
-<div class="sourceCode cell-code" id="cb80"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb80-1"><a href></a>sbp_fit <span class="ot">&lt;-</span> <span class="fu">lm</span>(SBP <span class="sc">~</span> AGE, <span class="at">data =</span> evans)</span>
-<span id="cb80-2"><a href></a><span class="fu">coef</span>(sbp_fit)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb72"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb72-1"><a href></a>sbp_fit <span class="ot">&lt;-</span> <span class="fu">lm</span>(SBP <span class="sc">~</span> AGE, <span class="at">data =</span> evans)</span>
+<span id="cb72-2"><a href></a><span class="fu">coef</span>(sbp_fit)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>(Intercept)         AGE 
   95.249246    0.935219 </code></pre>
 </div>
-<div class="sourceCode cell-code" id="cb82"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb82-1"><a href></a><span class="fu">nobs</span>(sbp_fit)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb74"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb74-1"><a href></a><span class="fu">nobs</span>(sbp_fit)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>[1] 609</code></pre>
 </div>
@@ -2778,9 +2659,9 @@ mean of x mean of y
 <p><strong>Answer</strong> · On the fitted line, mean SBP is about 9.4 mmHg higher at age 60 than at age 50.</p>
 </div>
 <div class="cell" data-layout-align="center">
-<div class="sourceCode cell-code" id="cb84"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb84-1"><a href></a>ages_to_compare <span class="ot">&lt;-</span> <span class="fu">tibble</span>(<span class="at">AGE =</span> <span class="fu">c</span>(<span class="dv">50</span>, <span class="dv">60</span>))</span>
-<span id="cb84-2"><a href></a>fitted_sbp <span class="ot">&lt;-</span> <span class="fu">predict</span>(sbp_fit, <span class="at">newdata =</span> ages_to_compare)</span>
-<span id="cb84-3"><a href></a>ages_to_compare <span class="sc">%&gt;%</span> <span class="fu">mutate</span>(<span class="at">fitted_sbp =</span> <span class="fu">sprintf</span>(<span class="st">&quot;%.1f&quot;</span>, fitted_sbp))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb76"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb76-1"><a href></a>ages_to_compare <span class="ot">&lt;-</span> <span class="fu">tibble</span>(<span class="at">AGE =</span> <span class="fu">c</span>(<span class="dv">50</span>, <span class="dv">60</span>))</span>
+<span id="cb76-2"><a href></a>fitted_sbp <span class="ot">&lt;-</span> <span class="fu">predict</span>(sbp_fit, <span class="at">newdata =</span> ages_to_compare)</span>
+<span id="cb76-3"><a href></a>ages_to_compare <span class="sc">%&gt;%</span> <span class="fu">mutate</span>(<span class="at">fitted_sbp =</span> <span class="fu">sprintf</span>(<span class="st">&quot;%.1f&quot;</span>, fitted_sbp))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code># A tibble: 2 × 2
     AGE fitted_sbp
@@ -2788,7 +2669,7 @@ mean of x mean of y
 1    50 142.0     
 2    60 151.4     </code></pre>
 </div>
-<div class="sourceCode cell-code" id="cb86"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb86-1"><a href></a><span class="fu">round</span>(<span class="fu">diff</span>(<span class="fu">unname</span>(fitted_sbp)), <span class="dv">1</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb78"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb78-1"><a href></a><span class="fu">round</span>(<span class="fu">diff</span>(<span class="fu">unname</span>(fitted_sbp)), <span class="dv">1</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>[1] 9.4</code></pre>
 </div>
@@ -2798,13 +2679,13 @@ mean of x mean of y
 <section id="interpret-the-slope-and-its-interval" class="slide level2" data-section-label="Simple linear regression">
 <h2>Interpret the slope and its interval</h2>
 <div class="cell" data-layout-align="center">
-<div class="sourceCode cell-code" id="cb88"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb88-1"><a href></a>sbp_age_slope <span class="ot">&lt;-</span> <span class="fu">coef</span>(sbp_fit)[[<span class="st">&quot;AGE&quot;</span>]]</span>
-<span id="cb88-2"><a href></a>sbp_age_interval <span class="ot">&lt;-</span> <span class="fu">confint</span>(sbp_fit, <span class="st">&quot;AGE&quot;</span>)</span>
-<span id="cb88-3"><a href></a><span class="fu">round</span>(sbp_age_slope, <span class="dv">2</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb80"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb80-1"><a href></a>sbp_age_slope <span class="ot">&lt;-</span> <span class="fu">coef</span>(sbp_fit)[[<span class="st">&quot;AGE&quot;</span>]]</span>
+<span id="cb80-2"><a href></a>sbp_age_interval <span class="ot">&lt;-</span> <span class="fu">confint</span>(sbp_fit, <span class="st">&quot;AGE&quot;</span>)</span>
+<span id="cb80-3"><a href></a><span class="fu">round</span>(sbp_age_slope, <span class="dv">2</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>[1] 0.94</code></pre>
 </div>
-<div class="sourceCode cell-code" id="cb90"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb90-1"><a href></a><span class="fu">round</span>(sbp_age_interval, <span class="dv">2</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb82"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb82-1"><a href></a><span class="fu">round</span>(sbp_age_interval, <span class="dv">2</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>    2.5 % 97.5 %
 AGE  0.71   1.16</code></pre>
@@ -2820,11 +2701,11 @@ AGE  0.71   1.16</code></pre>
 <p><strong>Answer</strong> · About <strong>9.4 mmHg</strong>, with higher fitted mean SBP at the older age. Multiply the slope and its interval endpoints by 10 to get the estimate and interval for that contrast.</p>
 </div>
 <div class="cell" data-layout-align="center">
-<div class="sourceCode cell-code" id="cb92"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb92-1"><a href></a><span class="fu">round</span>(<span class="dv">10</span> <span class="sc">*</span> sbp_age_slope, <span class="dv">1</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb84"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb84-1"><a href></a><span class="fu">round</span>(<span class="dv">10</span> <span class="sc">*</span> sbp_age_slope, <span class="dv">1</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>[1] 9.4</code></pre>
 </div>
-<div class="sourceCode cell-code" id="cb94"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb94-1"><a href></a><span class="fu">round</span>(<span class="dv">10</span> <span class="sc">*</span> sbp_age_interval, <span class="dv">1</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb86"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb86-1"><a href></a><span class="fu">round</span>(<span class="dv">10</span> <span class="sc">*</span> sbp_age_interval, <span class="dv">1</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>    2.5 % 97.5 %
 AGE   7.1   11.6</code></pre>
@@ -2837,7 +2718,7 @@ AGE   7.1   11.6</code></pre>
 <div class="columns">
 <div class="column" style="width:55%;">
 <div class="cell" data-layout-align="center">
-<div class="sourceCode cell-code" id="cb96"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb96-1"><a href></a><span class="fu">summary</span>(sbp_fit)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb88"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb88-1"><a href></a><span class="fu">summary</span>(sbp_fit)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>
 Call:
@@ -2872,9 +2753,9 @@ F-statistic:  66.8 on 1 and 607 DF,  p-value: 1.753e-15</code></pre>
 <div class="columns">
 <div class="column" style="width:55%;">
 <div class="cell" data-layout-align="center">
-<div class="sourceCode cell-code" id="cb98"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb98-1"><a href></a>evans <span class="ot">&lt;-</span> evans <span class="sc">%&gt;%</span> <span class="fu">mutate</span>(<span class="at">age_from_50 =</span> AGE <span class="sc">-</span> <span class="dv">50</span>)</span>
-<span id="cb98-2"><a href></a>centered_sbp_fit <span class="ot">&lt;-</span> <span class="fu">lm</span>(SBP <span class="sc">~</span> age_from_50, <span class="at">data =</span> evans)</span>
-<span id="cb98-3"><a href></a><span class="fu">summary</span>(centered_sbp_fit)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb90"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb90-1"><a href></a>evans <span class="ot">&lt;-</span> evans <span class="sc">%&gt;%</span> <span class="fu">mutate</span>(<span class="at">age_from_50 =</span> AGE <span class="sc">-</span> <span class="dv">50</span>)</span>
+<span id="cb90-2"><a href></a>centered_sbp_fit <span class="ot">&lt;-</span> <span class="fu">lm</span>(SBP <span class="sc">~</span> age_from_50, <span class="at">data =</span> evans)</span>
+<span id="cb90-3"><a href></a><span class="fu">summary</span>(centered_sbp_fit)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>
 Call:
@@ -2907,12 +2788,12 @@ F-statistic:  66.8 on 1 and 607 DF,  p-value: 1.753e-15</code></pre>
 <section id="an-interval-for-the-mean-and-an-interval-for-one-person" class="slide level2" data-section-label="Simple linear regression">
 <h2>An interval for the mean and an interval for one person</h2>
 <div class="cell" data-layout-align="center">
-<div class="sourceCode cell-code" id="cb100"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb100-1"><a href></a><span class="fu">predict</span>(sbp_fit, <span class="fu">data.frame</span>(<span class="at">AGE =</span> <span class="dv">60</span>), <span class="at">interval =</span> <span class="st">&quot;confidence&quot;</span>) <span class="sc">%&gt;%</span> <span class="fu">round</span>(<span class="dv">1</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb92"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb92-1"><a href></a><span class="fu">predict</span>(sbp_fit, <span class="fu">data.frame</span>(<span class="at">AGE =</span> <span class="dv">60</span>), <span class="at">interval =</span> <span class="st">&quot;confidence&quot;</span>) <span class="sc">%&gt;%</span> <span class="fu">round</span>(<span class="dv">1</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>    fit   lwr   upr
 1 151.4 148.8 153.9</code></pre>
 </div>
-<div class="sourceCode cell-code" id="cb102"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb102-1"><a href></a><span class="fu">predict</span>(sbp_fit, <span class="fu">data.frame</span>(<span class="at">AGE =</span> <span class="dv">60</span>), <span class="at">interval =</span> <span class="st">&quot;prediction&quot;</span>) <span class="sc">%&gt;%</span> <span class="fu">round</span>(<span class="dv">1</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb94"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb94-1"><a href></a><span class="fu">predict</span>(sbp_fit, <span class="fu">data.frame</span>(<span class="at">AGE =</span> <span class="dv">60</span>), <span class="at">interval =</span> <span class="st">&quot;prediction&quot;</span>) <span class="sc">%&gt;%</span> <span class="fu">round</span>(<span class="dv">1</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>    fit lwr   upr
 1 151.4 100 202.7</code></pre>
@@ -2958,8 +2839,8 @@ F-statistic:  66.8 on 1 and 607 DF,  p-value: 1.753e-15</code></pre>
 <div class="columns">
 <div class="column" style="width:55%;">
 <div class="cell" data-layout-align="center">
-<div class="sourceCode cell-code" id="cb104"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb104-1"><a href></a>sbp_group_fit <span class="ot">&lt;-</span> <span class="fu">lm</span>(SBP <span class="sc">~</span> smoking, <span class="at">data =</span> evans)</span>
-<span id="cb104-2"><a href></a><span class="fu">summary</span>(sbp_group_fit)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb96"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb96-1"><a href></a>sbp_group_fit <span class="ot">&lt;-</span> <span class="fu">lm</span>(SBP <span class="sc">~</span> smoking, <span class="at">data =</span> evans)</span>
+<span id="cb96-2"><a href></a><span class="fu">summary</span>(sbp_group_fit)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>
 Call:

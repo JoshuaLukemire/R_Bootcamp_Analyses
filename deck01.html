@@ -1546,7 +1546,7 @@ Josh Lukemire
 </section>
 <section id="group-first-then-summarize" class="slide level2" data-section-label="Data preparation">
 <h2>Group first, then summarize</h2>
-<p>We’ve checked who counts in the denominator for grade 9. The school health team needs the same summary for every grade, so use <code>group_by(grade)</code> to tell <code>summarise()</code> to calculate each result separately.</p>
+<p>We’ve checked who counts in the denominator for grade 9. The school health team needs the same summary for every grade, so use <code>group_by(grade)</code> to tell <code>summarize()</code> to calculate each result separately.</p>
 <ul>
 <li><code>sum(short_sleep, na.rm = TRUE)</code> counts the <code>TRUE</code> values.</li>
 <li><code>sum(!is.na(short_sleep))</code> counts the students with a known response.</li>
@@ -1565,7 +1565,7 @@ Josh Lukemire
 <div class="cell" data-layout-align="center">
 <div class="sourceCode cell-code" id="cb14"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href></a>sleep_summary <span class="ot">&lt;-</span> sleep <span class="sc">%&gt;%</span></span>
 <span id="cb14-2"><a href></a>  <span class="fu">group_by</span>(grade) <span class="sc">%&gt;%</span></span>
-<span id="cb14-3"><a href></a>  <span class="fu">summarise</span>(</span>
+<span id="cb14-3"><a href></a>  <span class="fu">summarize</span>(</span>
 <span id="cb14-4"><a href></a>    <span class="at">n_short =</span> <span class="fu">sum</span>(short_sleep, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
 <span id="cb14-5"><a href></a>    <span class="at">n_valid =</span> <span class="fu">sum</span>(<span class="sc">!</span><span class="fu">is.na</span>(short_sleep)),</span>
 <span id="cb14-6"><a href></a>    <span class="at">percent =</span> <span class="fu">round</span>(<span class="dv">100</span> <span class="sc">*</span> n_short <span class="sc">/</span> n_valid, <span class="dv">1</span>)</span>
@@ -1612,7 +1612,7 @@ Josh Lukemire
 <div class="cell" data-layout-align="center">
 <div class="sourceCode cell-code" id="cb16"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href></a>analysis_data <span class="sc">%&gt;%</span></span>
 <span id="cb16-2"><a href></a>  <span class="fu">filter</span>(grade <span class="sc">==</span> <span class="dv">9</span>, <span class="sc">!</span><span class="fu">is.na</span>(active_days)) <span class="sc">%&gt;%</span></span>
-<span id="cb16-3"><a href></a>  <span class="fu">summarise</span>(</span>
+<span id="cb16-3"><a href></a>  <span class="fu">summarize</span>(</span>
 <span id="cb16-4"><a href></a>    <span class="at">n_active =</span> <span class="fu">sum</span>(active_days <span class="sc">&gt;=</span> <span class="dv">5</span>),</span>
 <span id="cb16-5"><a href></a>    <span class="at">n_valid =</span> <span class="fu">n</span>(),</span>
 <span id="cb16-6"><a href></a>    <span class="at">percent =</span> <span class="fu">round</span>(<span class="dv">100</span> <span class="sc">*</span> n_active <span class="sc">/</span> n_valid, <span class="dv">1</span>)</span>
@@ -1645,7 +1645,7 @@ Josh Lukemire
 <div class="sourceCode cell-code" id="cb18"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href></a>daily_activity <span class="ot">&lt;-</span> analysis_data <span class="sc">%&gt;%</span></span>
 <span id="cb18-2"><a href></a>  <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(active_days)) <span class="sc">%&gt;%</span></span>
 <span id="cb18-3"><a href></a>  <span class="fu">group_by</span>(grade) <span class="sc">%&gt;%</span></span>
-<span id="cb18-4"><a href></a>  <span class="fu">summarise</span>(</span>
+<span id="cb18-4"><a href></a>  <span class="fu">summarize</span>(</span>
 <span id="cb18-5"><a href></a>    <span class="at">n_daily =</span> <span class="fu">sum</span>(active_days <span class="sc">==</span> <span class="dv">7</span>),</span>
 <span id="cb18-6"><a href></a>    <span class="at">n_valid =</span> <span class="fu">n</span>(),</span>
 <span id="cb18-7"><a href></a>    <span class="at">percent =</span> <span class="fu">round</span>(<span class="dv">100</span> <span class="sc">*</span> n_daily <span class="sc">/</span> n_valid, <span class="dv">1</span>)</span>
@@ -1802,7 +1802,7 @@ Josh Lukemire
 <div class="cell" data-layout-align="center">
 <div class="sourceCode cell-code" id="cb25"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb25-1"><a href></a>analysis_data <span class="sc">%&gt;%</span></span>
 <span id="cb25-2"><a href></a>  <span class="fu">group_by</span>(grade) <span class="sc">%&gt;%</span></span>
-<span id="cb25-3"><a href></a>  <span class="fu">summarise</span>(</span>
+<span id="cb25-3"><a href></a>  <span class="fu">summarize</span>(</span>
 <span id="cb25-4"><a href></a>    <span class="at">n_valid =</span> <span class="fu">sum</span>(<span class="sc">!</span><span class="fu">is.na</span>(active_days)),</span>
 <span id="cb25-5"><a href></a>    <span class="at">mean_days =</span> <span class="fu">round</span>(<span class="fu">mean</span>(active_days, <span class="at">na.rm =</span> <span class="cn">TRUE</span>), <span class="dv">1</span>),</span>
 <span id="cb25-6"><a href></a>    <span class="at">sd_days =</span> <span class="fu">round</span>(<span class="fu">sd</span>(active_days, <span class="at">na.rm =</span> <span class="cn">TRUE</span>), <span class="dv">1</span>)</span>
@@ -1825,7 +1825,7 @@ Josh Lukemire
 <div class="fragment">
 <div class="cell" data-layout-align="center">
 <div class="sourceCode cell-code" id="cb27"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb27-1"><a href></a>belt_summary <span class="ot">&lt;-</span> analysis_data <span class="sc">%&gt;%</span></span>
-<span id="cb27-2"><a href></a>  <span class="fu">summarise</span>(</span>
+<span id="cb27-2"><a href></a>  <span class="fu">summarize</span>(</span>
 <span id="cb27-3"><a href></a>    <span class="at">n_always =</span> <span class="fu">sum</span>(always_buckled, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
 <span id="cb27-4"><a href></a>    <span class="at">n_valid =</span> <span class="fu">sum</span>(<span class="sc">!</span><span class="fu">is.na</span>(always_buckled)),</span>
 <span id="cb27-5"><a href></a>    <span class="at">percent =</span> <span class="dv">100</span> <span class="sc">*</span> n_always <span class="sc">/</span> n_valid</span>
